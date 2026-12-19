@@ -15,6 +15,8 @@
   <h1>CertiRisch</h1><span class="badge">Preview</span>
 </header>
 
+<p class="credit">Built on the work of Liouville, Risch, Rothstein, Trager, Bronstein, Davenport and many others; the transcendental algorithms follow M. Bronstein, <i>Symbolic Integration I</i> (Springer, 2nd ed. 2005).</p>
+
 <p class="banner">Preview: an early web build of CertiRisch. Answers are the same as the command-line tool's;
 the formal guarantees are described in the <a href="https://github.com/CertiRisch/certirisch">repository</a>.</p>
 
@@ -26,12 +28,21 @@ the formal guarantees are described in the <a href="https://github.com/CertiRisc
 </form>
 <div id="status" role="status" aria-live="polite">Loading…</div>
 <pre id="out" aria-live="polite"></pre>
+<p id="refusalExamples" class="refex" hidden></p>
 <button type="button" id="detailsToggle" hidden>Show details</button>
 <pre id="details" hidden></pre>
 
 <section class="examples">
   <h2>Examples</h2>
   <div id="examples"></div>
+  <p class="famous"><strong>Chebyshev's integral</strong>,
+  <button type="button" data-ex="x/sqrt(x^4 + 10*x^2 - 96*x - 71)">x/√(x⁴ + 10x² − 96x − 71)</button>:
+  the square root of a quartic usually gives an elliptic integral, with no elementary antiderivative, yet this one
+  has one, a single logarithm. Deciding it means deciding whether a point on an elliptic curve has finite order.
+  Add a term of the first kind,
+  <button type="button" data-ex="(x + 1)/sqrt(x^4 + 10*x^2 - 96*x - 71)">(x + 1)/√(x⁴ + 10x² − 96x − 71)</button>:
+  the extra 1/√(x⁴ + 10x² − 96x − 71) is an elliptic integral of the first kind, which nothing elementary can
+  cancel, and the tool proves the sum is not elementary.</p>
 </section>
 
 <footer>
