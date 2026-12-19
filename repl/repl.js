@@ -106,8 +106,9 @@ async function submit(s) {
     const grew = r.state.history.length > state.history.length;
     state = r.state;
     if (grew) {
-      // %20 for spaces, not form encoding's '+' (as the simple page); reading accepts both
-      history.replaceState(null, '', `${location.pathname}?q=${encodeURIComponent(state.history[state.history.length - 1])}`);
+      const url = new URL(location);
+      url.searchParams.set('q', state.history[state.history.length - 1]);
+      history.replaceState(null, '', url);
     }
     if (r.logo) {
       const img = document.createElement('img');

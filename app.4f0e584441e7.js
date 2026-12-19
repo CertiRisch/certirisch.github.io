@@ -95,7 +95,7 @@ return { root, flags, hydrating, target, port, onMessage, onUnmount, signal, rep
 const __lasm1 = (() => {
 const m0 = __lasm0;
 const name = "web";
-const wasmUrl = () => new URL("./app.a570e172cea9.wasm", import.meta.url);
+const wasmUrl = () => new URL("./app.dc4fc350be99.wasm", import.meta.url);
 const modules = { "lasm:app": m0 };
 const suspend = "none";
 const autoMount = true;
