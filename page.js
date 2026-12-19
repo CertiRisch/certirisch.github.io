@@ -82,7 +82,7 @@ for (const ex of EXAMPLES) {
 }
 
 fetch('build.json').then(r => r.ok ? r.json() : null).then(b => {
-  if (b) $('build').textContent = `Built from CertiRisch ${b.commit.slice(0, 12)} (${b.date}).`;
+  if (b) $('build').textContent = `CertiRisch ${b.version ?? b.commit.slice(0, 12)}, built ${b.date}.`;
 }).catch(() => {});
 
 startWorker();

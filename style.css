@@ -6,7 +6,7 @@
 body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg); }
 main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
 header { display: flex; align-items: center; gap: .75rem; }
-header img { width: 3rem; height: 3rem; }
+header img { width: 3rem; height: 3rem; border-radius: 50%; }
 h1 { font-size: 1.6rem; margin: 0; }
 .badge { font-size: .75rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--warn);
   border: 1px solid currentColor; border-radius: .3rem; padding: .05rem .4rem; }

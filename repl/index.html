@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CertiRisch REPL (preview)</title>
+<meta name="description" content="The CertiRisch REPL in the browser: symbolic integration with answers proved in Lean 4. Preview.">
+<link rel="icon" href="avatar-256.png">
+<link rel="stylesheet" href="repl.css">
+</head>
+<body>
+<header id="top">
+  <img src="avatar-256.png" alt="CertiRisch avatar">
+  <span class="name">CertiRisch</span><span class="badge">Preview</span>
+  <span class="spacer"></span>
+  <a href="../">Simple page</a>
+  <a href="https://github.com/CertiRisch/certirisch">Repository</a>
+  <a href="../LICENSE.txt">Licence</a>
+</header>
+
+<main id="transcript" aria-live="polite">
+  <section id="banner" class="banner" hidden>
+    <img src="avatar-256.png" alt="CertiRisch avatar">
+    <pre id="bannerText"></pre>
+  </section>
+</main>
+
+<footer id="bottom">
+  <form id="form" autocomplete="off">
+    <label for="line" class="prompt" id="promptSign">∫</label>
+    <input type="text" id="line" spellcheck="false" autocapitalize="off" autofocus
+      placeholder="an integrand, or :help" aria-label="Integrand or command">
+    <span id="busy" hidden>running… <kbd>Esc</kbd> stops</span>
+  </form>
+</footer>
+<script type="module" src="repl.js"></script>
+</body>
+</html>
