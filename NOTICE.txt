@@ -1,0 +1,12 @@
+CertiRisch
+Copyright 2026 Carl McTague
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use this
+software except in compliance with the License. A copy of the License is in the file
+LICENSE, and at http://www.apache.org/licenses/LICENSE-2.0.
+
+Third-party material in this repository, and the third-party libraries statically linked
+into the certirisch binary, keep their own licences: see THIRD_PARTY_NOTICES.
+
+The CertiRisch name and logo identify this project; they are not licensed under the
+Apache License (see THIRD_PARTY_NOTICES, section 3).
