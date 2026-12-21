@@ -2,6 +2,9 @@
 // `Repl.step`) prints and composes no wording (§27). The REPL's state travels with each request as JSON, since every
 // query runs in a fresh Lean instance in the Web Worker.
 const LIMIT_MS = 60_000;
+// the 60 s stop while C7a's class runs work (the worker's stage note; the lead's wording, 2026-12-20), as the simple page
+const C7A_STOP = `Stopped after ${LIMIT_MS / 1000} s while CertiRisch's algebraic-curve runs were working on this ` +
+  'integral; some take longer. The command-line tool allows a longer time limit.';
 const $ = id => document.getElementById(id);
 const transcript = $('transcript'), form = $('form'), line = $('line'), busy = $('busy');
 
@@ -16,7 +19,10 @@ function startWorker() {
   ready = new Promise(res => {
     worker.onmessage = ({ data }) => {
       if (data.ready) { res(); return; }
-      if (running && data.id === running.id) running.resolve(data);
+      if (running && data.id === running.id) {
+        if (data.stage) { running.stage = data.stage; return; }
+        running.resolve(data);
+      }
     };
   });
   worker.onerror = e => { if (running) running.resolve({ ok: false, error: e.message }); };
@@ -27,23 +33,24 @@ async function ask(req) {
   await ready;
   const id = nextId++;
   return new Promise(resolve => {
-    const timer = setTimeout(() => stop(), LIMIT_MS);
+    const timer = setTimeout(() => stop(true), LIMIT_MS);
     running = { id, resolve: data => { clearTimeout(timer); running = null; setBusy(false); resolve(data); } };
     setBusy(true);
-    worker.postMessage({ id, input: JSON.stringify(req) });
+    worker.postMessage({ id, input: JSON.stringify(req), wantStage: true });
   }).then(data => {
-    if (data.stopped) return null;
+    if (data.stopped) return data.c7a ? { stoppedC7a: true } : null;
     if (!data.ok) throw new Error(data.error);
     return JSON.parse(data.line);
   });
 }
 
-function stop() {
+/** Stop the run: Esc, or the 60 s limit (`byLimit`), which names C7a's class runs if they were working. */
+function stop(byLimit = false) {
   if (!running) return;
   const r = running;
   worker.terminate();
   startWorker();
-  r.resolve({ stopped: true });
+  r.resolve({ stopped: true, c7a: byLimit && r.stage === 'c7a' });
 }
 
 function setBusy(b) { busy.hidden = !b; }
@@ -102,13 +109,13 @@ async function submit(s) {
   try {
     const r = await ask({ mode: 'line', state, line: s });
     if (!r) { entry.append(block(stoppedText, 'note')); return; }
+    if (r.stoppedC7a) { entry.append(block(C7A_STOP, 'note')); return; }
     // the address bar shows the last integrand (not commands), so the URL shares it; replaceState keeps Back clean
     const grew = r.state.history.length > state.history.length;
     state = r.state;
     if (grew) {
-      const url = new URL(location);
-      url.searchParams.set('q', state.history[state.history.length - 1]);
-      history.replaceState(null, '', url);
+      // %20 for spaces, not form encoding's '+' (as the simple page); reading accepts both
+      history.replaceState(null, '', `${location.pathname}?q=${encodeURIComponent(state.history[state.history.length - 1])}`);
     }
     if (r.logo) {
       const img = document.createElement('img');
