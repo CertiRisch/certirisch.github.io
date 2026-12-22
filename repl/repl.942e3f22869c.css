@@ -1,0 +1,46 @@
+:root { --fg: #1d1d1f; --muted: #6b7075; --line: #d9dce1; --accent: #1f5fbf; --bg: #fff; --bar: rgba(250,250,252,.92);
+  --warn: #8a5a00; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+@media (prefers-color-scheme: dark) {
+  :root { --fg: #e6e6e6; --muted: #9aa0a6; --line: #34373b; --accent: #8ab4f8; --bg: #121315; --bar: rgba(24,25,28,.92);
+    --warn: #f2c26b; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); }
+body { font: 15px/1.45 var(--mono); }
+header, footer { position: fixed; left: 0; right: 0; z-index: 2; background: var(--bar); backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px); }
+header { top: 0; height: 3rem; display: flex; align-items: center; gap: .6rem; padding: 0 1rem;
+  border-bottom: 1px solid var(--line); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+header img { width: 2rem; height: 2rem; border-radius: 50%; }
+header .name { font-weight: 600; }
+header .spacer { flex: 1; }
+header a { color: var(--accent); text-decoration: none; font-size: .9rem; }
+/* narrow screens (a phone at 360–430 px): the avatar stands for the name, so the badge and the three links fit on
+   the one fixed line (the lead, 2026-12-21: the License link was cut off at 390 px) */
+@media (max-width: 520px) {
+  header { gap: .45rem; padding: 0 .6rem; }
+  header .name { display: none; }
+  header a { font-size: .85rem; white-space: nowrap; }
+}
+.badge { font-size: .7rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--warn);
+  border: 1px solid currentColor; border-radius: .3rem; padding: 0 .35rem; }
+footer { bottom: 0; border-top: 1px solid var(--line); padding: .6rem 1rem; }
+form { max-width: 60rem; margin: 0 auto; display: flex; align-items: center; gap: .5rem; }
+.prompt { font-size: 1.35rem; color: var(--accent); user-select: none; }
+#line { flex: 1; font: max(16px, 1rem) var(--mono); color: var(--fg); background: transparent; border: none; outline: none;
+  padding: .35rem 0; }
+#busy { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+kbd { font: .8rem var(--mono); border: 1px solid var(--line); border-radius: .25rem; padding: 0 .25rem; }
+main { max-width: 60rem; margin: 0 auto; padding: 4rem 1rem 5.5rem; }
+pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: inherit; }
+.banner { display: flex; align-items: center; gap: 1.25rem; margin: .5rem 0 1.25rem; }
+.banner img { width: 9rem; height: 9rem; border-radius: 50%; flex: none; }
+@media (max-width: 40rem) { .banner { flex-direction: column; align-items: flex-start; } .banner img { width: 6rem; height: 6rem; } }
+.entry { margin: 0 0 1rem; }
+.echo { color: var(--accent); }
+.echo .sign { margin-right: .5ch; }
+.note { color: var(--muted); }
+.logo { width: 16rem; max-width: 60%; margin: .5rem 0; }
+
+/* the transcript entry Back or Forward returned to */
+.entry.current { outline: 2px solid #d9a400; outline-offset: 4px; border-radius: 4px; }
