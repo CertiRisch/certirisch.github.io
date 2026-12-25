@@ -2,6 +2,13 @@
 // `Repl.step`) prints and composes no wording (§27). The REPL's state travels with each request as JSON, since every
 // query runs in a fresh Lean instance in the Web Worker.
 const LIMIT_MS = 60_000;
+// Versions (the lead's design v0, 2026-12-20), as the simple page: web/finish_site.py fills in this release's build
+// and its worker's content-hashed name; a worker whose messages do not carry this build, or one that cannot load,
+// ends in the reload line.
+const BUILD = '94c316c945ac';
+const WORKER = 'worker.d525fd1c61e0.js';
+const RELOAD = 'CertiRisch has been updated. Please reload the page.';
+const CHECK_BUILD = true;   // false only in web/parity/pairing.mjs's negative control
 // the 60 s stop while C7a's class runs work (the worker's stage note; the lead's wording, 2026-12-20), as the simple page
 const C7A_STOP = `Stopped after ${LIMIT_MS / 1000} s while CertiRisch's algebraic-curve runs were working on this ` +
   'integral; some take longer. The command-line tool allows a longer time limit.';
@@ -13,19 +20,41 @@ let worker = null, ready = null, running = null, nextId = 1;
 let recall = [], recallAt = 0;          // the input lines, for ↑ / ↓
 let tourWait = null;                    // resolves on Enter during :tutorial
 let stoppedText = '';
+let stale = false, isReady = false;
+
+/** The reload line, once, as the transcript's last entry: the page stops (no run's answer, no browser error). */
+function showReload() {
+  if (stale) return;
+  stale = true;
+  worker?.terminate();
+  running = null; setBusy(false);       // a pending request never resolves: nothing more is printed for it
+  const entry = document.createElement('section');
+  entry.className = 'entry reload';
+  entry.append(block(RELOAD));
+  transcript.append(entry);
+  line.disabled = true;
+}
 
 function startWorker() {
-  worker = new Worker('worker.js', { type: 'module' });
+  if (stale) return;
+  isReady = false;
+  worker = new Worker(WORKER, { type: 'module' });
   ready = new Promise(res => {
     worker.onmessage = ({ data }) => {
-      if (data.ready) { res(); return; }
+      if (data?.loadFailed || (CHECK_BUILD && data?.build !== BUILD)) { showReload(); return; }
+      if (data.ready) { isReady = true; res(); return; }
       if (running && data.id === running.id) {
         if (data.stage) { running.stage = data.stage; return; }
+        if (data.early) { running.early = data.early; return; }
         running.resolve(data);
       }
     };
   });
-  worker.onerror = e => { if (running) running.resolve({ ok: false, error: e.message }); };
+  // before `ready`, an error is the worker or its app failing to load (another release's files): the reload line
+  worker.onerror = e => {
+    if (!isReady) { showReload(); return; }
+    if (running) running.resolve({ ok: false, error: e.message });
+  };
 }
 
 /** One request to the Lean entry: the parsed reply, or null if stopped. */
@@ -36,7 +65,7 @@ async function ask(req) {
     const timer = setTimeout(() => stop(true), LIMIT_MS);
     running = { id, resolve: data => { clearTimeout(timer); running = null; setBusy(false); resolve(data); } };
     setBusy(true);
-    worker.postMessage({ id, input: JSON.stringify(req), wantStage: true });
+    worker.postMessage({ id, input: JSON.stringify(req), wantStage: true, wantEarly: true });
   }).then(data => {
     if (data.stopped) return data.c7a ? { stoppedC7a: true } : null;
     if (!data.ok) throw new Error(data.error);
@@ -46,10 +75,12 @@ async function ask(req) {
 
 /** Stop the run: Esc, or the 60 s limit (`byLimit`), which names C7a's class runs if they were working. */
 function stop(byLimit = false) {
-  if (!running) return;
+  if (!running || stale) return;
   const r = running;
   worker.terminate();
   startWorker();
+  // the overrun guard (the lead, 2026-12-23): at the time limit, an answer finished before the stopgap pass is shown
+  if (byLimit && r.early) { r.resolve({ ok: true, line: r.early }); return; }
   r.resolve({ stopped: true, c7a: byLimit && r.stage === 'c7a' });
 }
 
@@ -98,9 +129,10 @@ async function tutorial(entry) {
   }
 }
 
-async function submit(s) {
+/** `fromHistory`: a run that Back or Forward asked for (its entry exists: no new one). */
+async function submit(s, fromHistory = false) {
   if (tourWait) { tourWait(s); return; }
-  if (running) return;
+  if (running || stale) return;
   if (s.trim()) { recall.push(s); }
   recallAt = recall.length;
   const entry = add(document.createElement('section'));
@@ -110,12 +142,17 @@ async function submit(s) {
     const r = await ask({ mode: 'line', state, line: s });
     if (!r) { entry.append(block(stoppedText, 'note')); return; }
     if (r.stoppedC7a) { entry.append(block(C7A_STOP, 'note')); return; }
-    // the address bar shows the last integrand (not commands), so the URL shares it; replaceState keeps Back clean
+    // the address bar shows the last integrand (not commands), so the URL shares it. History (the lead,
+    // 2026-12-21): one entry per integrand submitted, none for commands or for the integrand already shown
     const grew = r.state.history.length > state.history.length;
     state = r.state;
     if (grew) {
+      const q = state.history[state.history.length - 1];
+      entry.dataset.q = q;
       // %20 for spaces, not form encoding's '+' (as the simple page); reading accepts both
-      history.replaceState(null, '', `${location.pathname}?q=${encodeURIComponent(state.history[state.history.length - 1])}`);
+      const url = `${location.pathname}?q=${encodeURIComponent(q)}`;
+      if (fromHistory || history.state?.q === q) history.replaceState({ q }, '', url);
+      else history.pushState({ q }, '', url);
     }
     if (r.logo) {
       const img = document.createElement('img');
@@ -153,8 +190,23 @@ line.addEventListener('keydown', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && running) stop(); });
 document.addEventListener('click', e => { if (!window.getSelection().toString() && e.target.tagName !== 'A') line.focus(); });
 
+// the transcript's scroll on Back and Forward is the popstate handler's (the browser's restoration would override it)
+history.scrollRestoration = 'manual';
+
+/** Back or Forward: the entry's integrand is shown where its answer already is in the transcript (scrolled to and
+marked); only an integrand with no answer on the page (a link's, before this visit) runs again. */
+window.addEventListener('popstate', e => {
+  if (stale) return;
+  const q = e.state?.q ?? new URL(location).searchParams.get('q');
+  transcript.querySelectorAll('.entry.current').forEach(x => x.classList.remove('current'));
+  if (!q) { window.scrollTo({ top: 0 }); return; }
+  const hit = [...transcript.querySelectorAll('.entry')].reverse().find(x => x.dataset.q === q);
+  if (hit) { hit.classList.add('current'); hit.scrollIntoView({ block: 'center' }); }
+  else submit(q, true);
+});
+
 startWorker();
 banner().then(() => {
   const q = new URL(location).searchParams.get('q');
-  if (q) submit(q);
+  if (q) submit(q, true);
 });
