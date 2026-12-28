@@ -5,8 +5,8 @@ const LIMIT_MS = 60_000;
 // Versions (the lead's design v0, 2026-12-20), as the simple page: web/finish_site.py fills in this release's build
 // and its worker's content-hashed name; a worker whose messages do not carry this build, or one that cannot load,
 // ends in the reload line.
-const BUILD = 'a12cd43e8c26';
-const WORKER = 'worker.e81011267ed2.js';
+const BUILD = '28e532757e8d';
+const WORKER = 'worker.edfbf710ce23.js';
 const RELOAD = 'CertiRisch has been updated. Please reload the page.';
 const CHECK_BUILD = true;   // false only in web/parity/pairing.mjs's negative control
 // the 60 s stop while C7a's class runs work (the worker's stage note; the lead's wording, 2026-12-20), as the simple page
@@ -45,6 +45,7 @@ function startWorker() {
       if (data.ready) { isReady = true; res(); return; }
       if (running && data.id === running.id) {
         if (data.stage) { running.stage = data.stage; return; }
+        if (data.early) { running.early = data.early; return; }
         running.resolve(data);
       }
     };
@@ -64,7 +65,7 @@ async function ask(req) {
     const timer = setTimeout(() => stop(true), LIMIT_MS);
     running = { id, resolve: data => { clearTimeout(timer); running = null; setBusy(false); resolve(data); } };
     setBusy(true);
-    worker.postMessage({ id, input: JSON.stringify(req), wantStage: true });
+    worker.postMessage({ id, input: JSON.stringify(req), wantStage: true, wantEarly: true });
   }).then(data => {
     if (data.stopped) return data.c7a ? { stoppedC7a: true } : null;
     if (!data.ok) throw new Error(data.error);
@@ -78,6 +79,8 @@ function stop(byLimit = false) {
   const r = running;
   worker.terminate();
   startWorker();
+  // the overrun guard (the lead, 2026-12-23): at the time limit, an answer finished before the stopgap pass is shown
+  if (byLimit && r.early) { r.resolve({ ok: true, line: r.early }); return; }
   r.resolve({ stopped: true, c7a: byLimit && r.stage === 'c7a' });
 }
 

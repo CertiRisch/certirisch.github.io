@@ -5,8 +5,8 @@ const LIMIT_MS = 60_000;
 // Versions (the lead's design v0, 2026-12-20): web/finish_site.py fills in this release's build and its worker's
 // content-hashed name, so this page loads only its own release's worker. The handshake is the backstop: a worker
 // whose messages do not carry this build (an older release's), or one that cannot load, ends in the reload line.
-const BUILD = 'a12cd43e8c26';
-const WORKER = 'worker.6cff3419b20e.js';
+const BUILD = '28e532757e8d';
+const WORKER = 'worker.34dbaa48b464.js';
 const RELOAD = 'CertiRisch has been updated. Please reload the page.';
 const CHECK_BUILD = true;   // false only in web/parity/pairing.mjs's negative control
 // the 60 s stop while C7a's class runs work (the worker's stage note; the lead's wording, 2026-12-20): C7a's own
@@ -17,9 +17,12 @@ const EXAMPLES = ['x*exp(x)', '1/(x^2 - 1)', 'x/(x^2+2*x+5)', '1/(x^4+1)', '1/(2
   'exp(x^2)', 't^2 dt', 'sqrt(1 - x^2)'];
 // named examples: the button shows the name and runs the input (Chebyshev's and the lemniscate's stories are in the
 // tutorial; Abelian shows the typed-curve syntax `… where F(x, y) = 0` on a curve no single radical gives, the
-// holomorphic differential dx/F_y of a smooth cubic; the lead, 2026-12-20)
+// holomorphic differential dx/F_y of a smooth cubic; the lead, 2026-12-20; Bring radical: the real root y of the
+// Bring–Jerrard quintic y⁵ + y = x, which no radicals express, integrated along each real branch; the lead, 2026-12-22;
+// exp(x)*sqrt(x^3+1): exp with a square root, not elementary (ADR 0079, the route mix1; the lead, 2026-12-26)
 const NAMED = [['Chebyshev', 'x/sqrt(x^4 + 10*x^2 - 96*x - 71)'], ['Lemniscate', '1/sqrt(1 - x^4)'],
-  ['Abelian', '1/(3*y^2 + 1) where y^3 + y = x^3 + 1']];
+  ['Abelian', '1/(3*y^2 + 1) where y^3 + y = x^3 + 1'], ['Bring radical', 'y where y^5 + y = x'],
+  ['exp(x)*sqrt(x^3+1)', 'exp(x)*sqrt(x^3+1)']];
 
 const $ = id => document.getElementById(id);
 const form = $('form'), input = $('input'), go = $('go'), stop = $('stop');
@@ -55,6 +58,7 @@ function startWorker() {
     }
     if (!running || data.id !== running.id) return;
     if (data.stage) { running.stage = data.stage; return; }
+    if (data.early) { running.early = data.early; running.earlyMs = data.ms; return; }
     const done = running;
     finish();
     if (!data.ok) { setStatus(`The run failed in the browser: ${data.error}`); return; }
@@ -152,9 +156,23 @@ function run(s, push = false) {
   go.disabled = true; stop.disabled = false;
   setStatus('Running…');
   ticker = setInterval(() => setStatus(`Running… ${((performance.now() - t0) / 1000).toFixed(0)} s`), 1000);
-  timer = setTimeout(() => restart(running?.stage === 'c7a' ? C7A_STOP
-    : `Stopped after ${LIMIT_MS / 1000} s (the page's time limit).`, true), LIMIT_MS);
-  worker.postMessage({ id, input: JSON.stringify({ input: s, width: lastWidth }), wantStage: true });
+  timer = setTimeout(() => {
+    // the overrun guard (the lead, 2026-12-23): the answer was finished before the stopgap pass, which the limit cut
+    // off: it is shown, in its plain wording
+    const r = running;
+    if (r?.early) {
+      let msg = null;
+      try { msg = JSON.parse(r.early); } catch { msg = null; }
+      if (msg) {
+        restart('', true);   // keep the status: the fresh worker's 'Ready.' must not replace 'Done in …'
+        cache.set(key(r.s, r.w), { text: msg.text, details: msg.details, ms: r.earlyMs });
+        show(cache.get(key(r.s, r.w)));
+        return;
+      }
+    }
+    restart(r?.stage === 'c7a' ? C7A_STOP : `Stopped after ${LIMIT_MS / 1000} s (the page's time limit).`, true);
+  }, LIMIT_MS);
+  worker.postMessage({ id, input: JSON.stringify({ input: s, width: lastWidth }), wantStage: true, wantEarly: true });
 }
 
 /** Back or Forward: the entry's integral in the input, and its kept answer (else a run, without a new entry). */
