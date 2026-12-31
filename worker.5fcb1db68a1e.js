@@ -6,9 +6,9 @@
 // file a content-hashed name, so a page only ever loads the worker of its own release. The handshake is the backstop:
 // the first message is {ready, build} (or {loadFailed, build} if the app's wasm cannot be fetched), and every reply
 // carries the build; the page shows its reload line on anything else.
-import { mount, preload } from './app.8379737bd85e.js';
+import { mount, preload } from './app.05863e82954b.js';
 
-const BUILD = '94c316c945ac';
+const BUILD = '46883c30c95b';
 // Lasm's mount checks only nodeType; a worker has no DOM, so a stand-in element is enough.
 const standIn = { nodeType: 1, replaceChildren() {} };
 const STAGE_C7A = 'certirisch-stage: c7a';

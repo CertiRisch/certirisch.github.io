@@ -252,7 +252,8 @@ The certirisch binary contains compiled code of the Lean 4 runtime and core libr
 Apache License 2.0 (the same text as this repository's LICENSE): Batteries, Mathlib, Aesop,
 Qq, Plausible, ProofWidgets, importGraph, LeanSearchClient and CompPoly (their versions are
 pinned in lake-manifest.json). Copyright belongs to their respective authors, as stated in
-each project.
+each project. CompPoly's LICENSE states: "Copyright 2025 Demerzel Solutions Ltd (t/a
+Nethermind)".
 
 
 ==============================================================================

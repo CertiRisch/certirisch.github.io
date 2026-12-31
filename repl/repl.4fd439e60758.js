@@ -5,8 +5,8 @@ const LIMIT_MS = 60_000;
 // Versions (the lead's design v0, 2026-12-20), as the simple page: web/finish_site.py fills in this release's build
 // and its worker's content-hashed name; a worker whose messages do not carry this build, or one that cannot load,
 // ends in the reload line.
-const BUILD = '94c316c945ac';
-const WORKER = 'worker.d525fd1c61e0.js';
+const BUILD = '46883c30c95b';
+const WORKER = 'worker.6d06b1352fd3.js';
 const RELOAD = 'CertiRisch has been updated. Please reload the page.';
 const CHECK_BUILD = true;   // false only in web/parity/pairing.mjs's negative control
 // the 60 s stop while C7a's class runs work (the worker's stage note; the lead's wording, 2026-12-20), as the simple page

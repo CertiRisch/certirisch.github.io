@@ -5,8 +5,8 @@ const LIMIT_MS = 60_000;
 // Versions (the lead's design v0, 2026-12-20): web/finish_site.py fills in this release's build and its worker's
 // content-hashed name, so this page loads only its own release's worker. The handshake is the backstop: a worker
 // whose messages do not carry this build (an older release's), or one that cannot load, ends in the reload line.
-const BUILD = '94c316c945ac';
-const WORKER = 'worker.c802a95a185a.js';
+const BUILD = '46883c30c95b';
+const WORKER = 'worker.5fcb1db68a1e.js';
 const RELOAD = 'CertiRisch has been updated. Please reload the page.';
 const CHECK_BUILD = true;   // false only in web/parity/pairing.mjs's negative control
 // the 60 s stop while C7a's class runs work (the worker's stage note; the lead's wording, 2026-12-20): C7a's own
@@ -18,9 +18,13 @@ const EXAMPLES = ['x*exp(x)', '1/(x^2 - 1)', 'x/(x^2+2*x+5)', '1/(x^4+1)', '1/(2
 // named examples: the button shows the name and runs the input (Chebyshev's and the lemniscate's stories are in the
 // tutorial; Abelian shows the typed-curve syntax `… where F(x, y) = 0` on a curve no single radical gives, the
 // holomorphic differential dx/F_y of a smooth cubic; the lead, 2026-12-20; Bring radical: the real root y of the
-// Bring–Jerrard quintic y⁵ + y = x, which no radicals express, integrated along each real branch; the lead, 2026-12-22)
+// Bring–Jerrard quintic y⁵ + y = x, which no radicals express, integrated along each real branch; the lead, 2026-12-22;
+// exp(x)*sqrt(x^3+1): exp with a square root, not elementary (ADR 0079, the route mix1; the lead, 2026-12-26);
+// new in Preview.6, each proved as printed: a root with a letter, a root written out (2^(1/4)), a sum over roots (the lead, 2026-12-30)
 const NAMED = [['Chebyshev', 'x/sqrt(x^4 + 10*x^2 - 96*x - 71)'], ['Lemniscate', '1/sqrt(1 - x^4)'],
-  ['Abelian', '1/(3*y^2 + 1) where y^3 + y = x^3 + 1'], ['Bring radical', 'y where y^5 + y = x']];
+  ['Abelian', '1/(3*y^2 + 1) where y^3 + y = x^3 + 1'], ['Bring radical', 'y where y^5 + y = x'],
+  ['exp(x)*sqrt(x^3+1)', 'exp(x)*sqrt(x^3+1)'],
+  ['x/sqrt(x^2 + a)', 'x/sqrt(x^2 + a)'], ['1/(x^4 - 2)', '1/(x^4 - 2)'], ['1/(x^3 + x + 1)', '1/(x^3 + x + 1)']];
 
 const $ = id => document.getElementById(id);
 const form = $('form'), input = $('input'), go = $('go'), stop = $('stop');
